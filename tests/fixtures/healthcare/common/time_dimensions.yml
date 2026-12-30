@@ -1,0 +1,26 @@
+# Calendar dimensions. VAR is the date or timestamp column of the importing view.
+dimensions:
+  - name: event_date
+    expr: DATE(VAR)
+    comment: Calendar date of the event
+  - name: event_week
+    expr: DATE_TRUNC('WEEK', VAR)
+    comment: Week (Monday start) of the event
+  - name: event_month
+    expr: DATE_TRUNC('MONTH', VAR)
+    comment: Month of the event
+  - name: event_quarter
+    expr: DATE_TRUNC('QUARTER', VAR)
+  - name: event_year
+    expr: YEAR(VAR)
+  - name: day_of_week
+    expr: DATE_FORMAT(VAR, 'EEEE')
+  - name: hour_of_day
+    expr: HOUR(VAR)
+  - name: shift
+    expr: |
+      CASE
+        WHEN HOUR(VAR) BETWEEN 7 AND 18 THEN 'Day'
+        ELSE 'Night'
+      END
+    comment: Nursing shift (Day 07:00-18:59, Night otherwise)

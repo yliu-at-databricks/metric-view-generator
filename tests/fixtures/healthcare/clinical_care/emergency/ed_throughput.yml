@@ -1,0 +1,52 @@
+# Emergency department throughput.
+# Owner: ED operations analytics.
+version: 1.1
+
+comment: "Emergency department throughput and flow"
+source: hls.clinical.ed_visits
+filter: visit_status <> 'VOID'   # exclude voided registrations
+
+imports:
+  # Calendar dimensions on the arrival timestamp
+  - from: common/time_dimensions.yml
+    column: arrival_ts
+    dimensions: [event_date, event_month, hour_of_day, shift]
+  - from: common/patient_dimensions.yml
+    dimensions: [age_group, payer_category]
+  - from: common/volume_measures.yml
+    measures:
+      - name: encounter_count
+        as: ed_visits
+        column: visit_id
+        display_name: ED Visits
+        synonyms: [visits, arrivals, ED volume]
+      - patient_count
+  - from: ./definitions.yml
+    measures: '*'
+
+dimensions:
+  # ESI is assigned at triage
+  - name: acuity_level
+    display_name: Acuity (ESI)
+    expr: esi_level
+    comment: Emergency Severity Index (1 = most urgent)
+    synonyms:
+      - ESI
+      - triage level
+
+measures:
+  - name: trailing_7d_visits
+    display_name: ED Visits (7-day trailing)
+    expr: COUNT(DISTINCT visit_id)
+    window:
+      - order: event_date
+        range: trailing 7 day
+        semiadditive: last
+  - name: boarding_hours
+    expr: >
+      SUM(TIMESTAMPDIFF(MINUTE, admit_decision_ts, departure_ts)) / 60.0
+    format:
+      type: number
+      decimal_places:
+        type: exact
+        places: 1

@@ -1,0 +1,64 @@
+# Example pipeline: test the generator, generate every metric view (any spec error
+# fails the job), and publish the YAML as an artifact for the deploy stage.
+# If you commit the generated YAML instead, run `mvgen ... --check` here.
+name: metric-views
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install -e .
+      - name: Unit tests
+        run: python -m unittest discover -s tests -t .
+      # Point --root/--out at your real spec and output folders.
+      - name: Generate metric views
+        run: mvgen --root tests/fixtures/healthcare --out build/metric_views --clean
+      - uses: actions/upload-artifact@v4
+        with:
+          name: metric-views
+          path: build/metric_views
+
+  # Deploys on pushes to main only. Needs repo secrets DATABRICKS_HOST,
+  # DATABRICKS_TOKEN (or another SDK auth method) and DATABRICKS_WAREHOUSE_ID, and
+  # repo variables (Settings > Secrets and variables > Actions > Variables):
+  #   MV_CATALOG          catalog the metric views are created in
+  #   MV_SCHEMA           schema, may use {domain} or {folder}; default {domain}
+  #   MV_RENAME_CATALOGS  optional, space-separated OLD=NEW pairs that point the
+  #                       specs' source catalogs at this environment's, e.g. hls=prod_hls
+  deploy:
+    needs: build
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install -e '.[deploy]'
+      - uses: actions/download-artifact@v4
+        with:
+          name: metric-views
+          path: build/metric_views
+      - name: Deploy metric views
+        env:
+          DATABRICKS_HOST: ${{ secrets.DATABRICKS_HOST }}
+          DATABRICKS_TOKEN: ${{ secrets.DATABRICKS_TOKEN }}
+          DATABRICKS_WAREHOUSE_ID: ${{ secrets.DATABRICKS_WAREHOUSE_ID }}
+          MV_CATALOG: ${{ vars.MV_CATALOG }}
+          MV_SCHEMA: ${{ vars.MV_SCHEMA || '{domain}' }}
+          MV_RENAME_CATALOGS: ${{ vars.MV_RENAME_CATALOGS }}
+        run: |
+          test -n "$MV_CATALOG" || { echo "set the MV_CATALOG repo variable"; exit 2; }
+          renames=()
+          for pair in $MV_RENAME_CATALOGS; do renames+=(--rename-catalog "$pair"); done
+          python scripts/deploy_metric_views.py --dir build/metric_views \
+            --catalog "$MV_CATALOG" --schema "$MV_SCHEMA" --create-schemas --verify "${renames[@]}"

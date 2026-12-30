@@ -1,0 +1,22 @@
+# Patient demographic dimensions. The defaults match the enterprise patient table.
+dimensions:
+  - name: age_group
+    expr: |
+      CASE
+        WHEN VAR < 1 THEN 'Infant'
+        WHEN VAR < 18 THEN 'Pediatric'
+        WHEN VAR < 65 THEN 'Adult'
+        ELSE 'Senior'
+      END
+    defaults: {VAR: age_years}
+    comment: Age band at time of service
+  - name: gender
+    expr: UPPER(VAR)
+    defaults: {VAR: gender_code}
+  - name: payer_category
+    expr: COALESCE(VAR, 'Self-Pay')
+    defaults: {VAR: payer_category}
+    comment: Primary payer category (Medicare, Medicaid, Commercial, Self-Pay)
+  - name: facility
+    expr: VAR
+    defaults: {VAR: facility_name}

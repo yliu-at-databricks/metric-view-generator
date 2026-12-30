@@ -1,0 +1,26 @@
+version: 1.1
+comment: Primary care panel and access
+source: hls.clinical.pcp_appointments
+filter: appointment_status <> 'CANCELLED'
+imports:
+  - from: common/time_dimensions.yml
+    column: appointment_ts
+    dimensions: [event_month, day_of_week]
+  - from: common/patient_dimensions.yml
+    dimensions:
+      - age_group
+      - name: facility
+        as: clinic
+        column: clinic_name
+  - from: common/volume_measures.yml
+    measures:
+      - name: patient_count
+        as: paneled_patients
+        column: member_id
+      - name: encounter_count
+        as: completed_visits
+        column: appointment_id
+  - from: common/statistical_measures.yml
+    measures:
+      - {name: average, as: avg_days_to_appointment, column: lead_time_days}
+      - {name: flag_rate, as: no_show_rate, column: is_no_show}

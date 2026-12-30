@@ -1,0 +1,22 @@
+version: 1.1
+comment: Operating room efficiency
+source: hls.clinical.surgical_cases
+imports:
+  - from: common/time_dimensions.yml
+    column: scheduled_start_ts
+    dimensions: [event_date, event_month, day_of_week]
+  - from: ./definitions.yml
+    measures:
+      - case_count
+      - avg_case_minutes
+      - avg_turnover_minutes
+      - on_time_start_rate
+      - surgical_site_infection_rate
+      - name: avg_interval_minutes
+        as: avg_pacu_minutes
+        columns: {VAR_START: pacu_in_ts, VAR_END: pacu_out_ts}
+dimensions:
+  - name: procedure_category
+    expr: cpt_category
+  - name: operating_room
+    expr: or_room_id

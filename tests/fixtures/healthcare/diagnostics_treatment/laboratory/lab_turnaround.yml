@@ -1,0 +1,21 @@
+version: 1.1
+comment: Laboratory turnaround and quality
+source: hls.diagnostics.lab_orders
+imports:
+  - from: common/time_dimensions.yml
+    column: ordered_ts
+    dimensions: [event_date, hour_of_day, shift]
+  - from: ./definitions.yml
+    measures:
+      - name: turnaround_minutes
+        columns: {VAR_START: ordered_ts, VAR_END: resulted_ts}
+      - critical_result_rate
+      - specimen_rejection_rate
+  - from: common/volume_measures.yml
+    measures:
+      - {name: unique_count, as: tests_resulted, column: lab_order_id}
+dimensions:
+  - name: test_panel
+    expr: loinc_panel
+  - name: priority
+    expr: order_priority

@@ -1,0 +1,18 @@
+version: 1.1
+comment: Revenue cycle (claims)
+source: hls.finance.claims
+imports:
+  - from: common/time_dimensions.yml
+    column: bill_date
+    dimensions: [event_month]
+  - from: ./definitions.yml
+    measures: '*'
+  - from: operations_admin/finance/definitions.yml
+    measures:
+      - {name: gross_charges, as: billed_charges}
+  - from: common/patient_dimensions.yml
+    dimensions:
+      - {name: payer_category, column: claim_payer_category}
+dimensions:
+  - name: denial_reason
+    expr: carc_code

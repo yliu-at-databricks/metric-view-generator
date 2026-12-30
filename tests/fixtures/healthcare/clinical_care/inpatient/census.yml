@@ -1,0 +1,34 @@
+version: 1.1
+comment: Inpatient census, length of stay and readmissions
+source: hls.clinical.admissions
+joins:
+  - name: unit
+    source: hls.ref.nursing_units
+    on: source.unit_id = unit.unit_id
+    joins:                       # snowflake join: unit -> facility
+      - name: facility
+        source: hls.ref.facilities
+        on: unit.facility_id = facility.facility_id
+imports:
+  - from: common/time_dimensions.yml
+    column: discharge_ts
+    dimensions: [event_month, event_quarter]
+  - from: common/patient_dimensions.yml
+    dimensions: [age_group, gender, payer_category]
+  - from: ./definitions.yml
+    measures: '*'
+dimensions:
+  - name: unit_name
+    expr: unit.unit_name
+  - name: service_line
+    expr: unit.service_line
+  - name: facility_name
+    expr: unit.facility.facility_name
+materialization:
+  schedule: every 6 hours
+  mode: relaxed
+  materialized_views:
+    - name: monthly_by_unit
+      type: aggregated
+      dimensions: [event_month, unit_name]
+      measures: [discharges, avg_length_of_stay_days]

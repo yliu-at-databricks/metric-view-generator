@@ -1,0 +1,19 @@
+version: 1.1
+comment: Anesthesia, reusing surgery definitions
+source: hls.diagnostics.anesthesia_records
+imports:
+  - from: clinical_care/surgery/definitions.yml
+    measures:
+      - {name: case_count, column: anesthesia_case_id}
+      - on_time_start_rate
+      - name: avg_interval_minutes
+        as: avg_induction_minutes
+        columns: {VAR_START: anesthesia_start_ts, VAR_END: induction_complete_ts}
+  - from: common/statistical_measures.yml
+    measures:
+      - {name: flag_rate, as: ponv_rate, column: had_ponv}
+dimensions:
+  - name: asa_class
+    expr: asa_physical_status
+  - name: anesthesia_type
+    expr: anesthesia_type

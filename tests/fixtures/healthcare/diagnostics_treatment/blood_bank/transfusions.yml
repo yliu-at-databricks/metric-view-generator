@@ -1,0 +1,17 @@
+version: 1.1
+comment: Blood product utilization
+source: hls.diagnostics.transfusions
+imports:
+  - from: common/time_dimensions.yml
+    column: issued_ts
+    dimensions: [event_month]
+  - from: common/statistical_measures.yml
+    measures:
+      - {name: total, as: units_transfused, column: units}
+      - {name: flag_rate, as: wastage_rate, column: is_wasted}
+      - {name: flag_rate, as: reaction_rate, column: had_transfusion_reaction}
+dimensions:
+  - name: product_type
+    expr: blood_product
+  - name: abo_group
+    expr: abo_rh

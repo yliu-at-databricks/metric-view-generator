@@ -1,0 +1,23 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "mvgen"
+version = "0.1.0"
+description = "Generate Databricks metric view YAML from shared, importable measure and dimension definitions"
+requires-python = ">=3.9"
+dependencies = ["PyYAML>=6"]
+
+[project.optional-dependencies]
+test = ["pytest>=7"]
+deploy = ["databricks-sdk>=0.18"]  # for scripts/deploy_metric_views.py
+
+[project.scripts]
+mvgen = "mvgen.cli:main"
+
+[tool.setuptools]
+packages = ["mvgen"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

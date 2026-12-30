@@ -1,0 +1,19 @@
+version: 1.1
+comment: Total joint replacement episode
+source: hls.clinical.joint_replacement_episodes
+imports:
+  - from: common/time_dimensions.yml
+    column: surgery_ts
+    dimensions: [event_quarter]
+  - from: clinical_care/surgery/definitions.yml
+    measures: [case_count, avg_case_minutes, surgical_site_infection_rate]
+  - from: diagnostics_treatment/rehabilitation/definitions.yml
+    measures:
+      - name: avg_functional_gain
+        columns: {VAR_ADMIT: koos_preop, VAR_DISCHARGE: koos_90d}
+        comment: Average KOOS improvement, pre-op to 90 days
+  - from: common/duration_measures.yml
+    measures: [avg_length_of_stay_days]
+dimensions:
+  - name: joint
+    expr: joint_type

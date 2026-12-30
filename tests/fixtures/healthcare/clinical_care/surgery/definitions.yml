@@ -1,0 +1,19 @@
+imports:
+  - from: common/duration_measures.yml
+    measures:
+      - name: avg_duration_minutes
+        as: avg_case_minutes
+        columns: {VAR_START: incision_ts, VAR_END: closure_ts}
+      - name: avg_duration_minutes
+        as: avg_turnover_minutes
+        columns: {VAR_START: prev_out_room_ts, VAR_END: in_room_ts}
+      - name: avg_duration_minutes  # left unbound: callers say which interval
+        as: avg_interval_minutes
+  - from: common/statistical_measures.yml
+    measures:
+      - {name: flag_rate, as: on_time_start_rate, column: started_on_time}
+      - {name: flag_rate, as: surgical_site_infection_rate, column: had_ssi}
+measures:
+  - name: case_count
+    expr: COUNT(DISTINCT VAR)
+    defaults: {VAR: surgical_case_id}

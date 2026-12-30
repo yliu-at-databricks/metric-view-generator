@@ -1,0 +1,19 @@
+version: 1.1
+comment: Pharmacy order verification and dispensing
+source: hls.diagnostics.medication_orders
+imports:
+  - from: common/time_dimensions.yml
+    column: order_ts
+    dimensions: [event_date, shift]
+  - from: ./definitions.yml
+    measures:
+      - name: avg_dispense_minutes
+        columns: {VAR_START: order_ts, VAR_END: dispensed_ts}
+      - {name: drug_cost, column: acquisition_cost}
+  - from: common/statistical_measures.yml
+    measures:
+      - {name: flag_rate, as: override_rate, column: is_override_pull}
+      - {name: total, as: doses_dispensed, column: dose_qty}
+dimensions:
+  - name: drug_class
+    expr: therapeutic_class

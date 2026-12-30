@@ -1,0 +1,16 @@
+version: 1.1
+comment: Inpatient rehabilitation outcomes
+source: hls.diagnostics.rehab_stays
+imports:
+  - from: ./definitions.yml
+    measures:
+      - name: avg_functional_gain
+        columns: {VAR_ADMIT: fim_admit_score, VAR_DISCHARGE: fim_discharge_score}
+      - therapy_minutes
+  - from: common/duration_measures.yml
+    measures: [avg_length_of_stay_days]
+  - from: common/patient_dimensions.yml
+    dimensions: [age_group]
+dimensions:
+  - name: impairment_group
+    expr: impairment_group

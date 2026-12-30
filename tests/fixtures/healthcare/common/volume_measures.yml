@@ -1,0 +1,15 @@
+measures:
+  - name: record_count
+    expr: COUNT(1)
+    comment: Number of rows
+  - name: unique_count
+    expr: COUNT(DISTINCT VAR)
+  - name: patient_count
+    expr: COUNT(DISTINCT VAR)
+    defaults: {VAR: patient_id}
+    comment: Distinct patients
+    synonyms: [patients, unique patients]
+  - name: encounter_count
+    expr: COUNT(DISTINCT VAR)
+    defaults: {VAR: encounter_id}
+    comment: Distinct encounters

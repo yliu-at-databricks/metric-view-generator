@@ -1,0 +1,19 @@
+# Generic aggregations. Import with `as:` to give them a business name.
+measures:
+  - name: total
+    expr: SUM(VAR)
+  - name: average
+    expr: AVG(VAR)
+  - name: median
+    expr: PERCENTILE_APPROX(VAR, 0.5)
+  - name: p90
+    expr: PERCENTILE_APPROX(VAR, 0.9)
+  - name: minimum
+    expr: MIN(VAR)
+  - name: maximum
+    expr: MAX(VAR)
+  - name: flag_rate
+    expr: AVG(CASE WHEN VAR THEN 1.0 ELSE 0.0 END)
+    comment: Share of rows where the boolean column is true
+  - name: ratio
+    expr: SUM(VAR_NUMERATOR) / NULLIF(SUM(VAR_DENOMINATOR), 0)

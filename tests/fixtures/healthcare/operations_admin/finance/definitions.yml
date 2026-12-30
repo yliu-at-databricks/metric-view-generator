@@ -1,0 +1,13 @@
+# Finance owns the enterprise revenue definitions, bound to the GL column names.
+imports:
+  - from: common/financial_measures.yml
+    measures:
+      - {name: gross_charges, column: gross_charge_amt}
+      - name: net_revenue
+        columns: {VAR_GROSS: gross_charge_amt, VAR_ADJUSTMENTS: contractual_adj_amt}
+      - name: cost_per_case
+        columns: {VAR_COST: direct_cost_amt, VAR_CASE: encounter_id}
+measures:
+  - name: operating_margin
+    expr: (MEASURE(net_revenue) - SUM(total_cost_amt)) / NULLIF(MEASURE(net_revenue), 0)
+    format: {type: percentage}

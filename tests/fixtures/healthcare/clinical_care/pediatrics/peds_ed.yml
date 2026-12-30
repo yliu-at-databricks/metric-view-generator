@@ -1,0 +1,21 @@
+version: 1.1
+comment: Pediatric emergency visits, reusing ED definitions
+source: hls.clinical.ed_visits
+filter: age_years < 18
+imports:
+  - from: common/time_dimensions.yml
+    column: arrival_ts
+    dimensions: [event_month, hour_of_day]
+  - from: clinical_care/emergency/definitions.yml
+    prefix: peds_
+    measures: [door_to_provider_minutes, left_without_being_seen_rate, ed_admission_rate]
+  - from: common/volume_measures.yml
+    measures:
+      - {name: encounter_count, as: peds_ed_visits, column: visit_id}
+dimensions:
+  - name: pediatric_age_band
+    expr: |
+      CASE WHEN age_years < 1 THEN 'Infant'
+           WHEN age_years < 5 THEN 'Toddler'
+           WHEN age_years < 13 THEN 'Child'
+           ELSE 'Adolescent' END

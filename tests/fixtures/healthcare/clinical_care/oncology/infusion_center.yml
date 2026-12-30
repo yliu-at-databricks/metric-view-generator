@@ -1,0 +1,22 @@
+version: 1.1
+comment: Oncology infusion center
+source: hls.clinical.infusion_visits
+imports:
+  - from: common/time_dimensions.yml
+    column: infusion_start_ts
+    dimensions: [event_week, event_month]
+  - from: common/volume_measures.yml
+    measures:
+      - patient_count
+      - {name: encounter_count, as: infusion_visits, column: infusion_visit_id}
+  - from: diagnostics_treatment/pharmacy/definitions.yml
+    measures:
+      - name: avg_dispense_minutes
+        as: avg_chair_wait_for_drug_minutes
+        columns: {VAR_START: chair_ready_ts, VAR_END: drug_arrived_ts}
+      - {name: drug_cost, column: regimen_drug_cost}
+dimensions:
+  - name: cancer_type
+    expr: primary_cancer_site
+  - name: regimen
+    expr: regimen_name

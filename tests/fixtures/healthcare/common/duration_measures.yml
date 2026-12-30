@@ -1,0 +1,18 @@
+# Interval measures. Bind VAR_START / VAR_END to the two timestamps.
+measures:
+  # Mean minutes between two events
+  - name: avg_duration_minutes
+    expr: AVG(TIMESTAMPDIFF(MINUTE, VAR_START, VAR_END))
+    format: {type: number, decimal_places: {type: max, places: 1}}
+  # Median is robust to the long tail typical of wait times
+  - name: median_duration_minutes
+    expr: PERCENTILE_APPROX(TIMESTAMPDIFF(MINUTE, VAR_START, VAR_END), 0.5)
+  - name: avg_length_of_stay_days
+    expr: AVG(DATEDIFF(VAR_END, VAR_START))   # calendar days
+    defaults: {VAR_START: admit_ts, VAR_END: discharge_ts}
+    comment: Average length of stay in days
+    display_name: Avg LOS (days)
+    synonyms: [ALOS, length of stay]
+  - name: total_patient_days
+    expr: SUM(GREATEST(DATEDIFF(VAR_END, VAR_START), 1))
+    defaults: {VAR_START: admit_ts, VAR_END: discharge_ts}

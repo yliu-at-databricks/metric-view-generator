@@ -1,0 +1,13 @@
+measures:
+  - name: gross_charges
+    expr: SUM(VAR)
+    format: {type: currency, currency_code: USD}
+  - name: net_revenue
+    expr: SUM(VAR_GROSS) - SUM(VAR_ADJUSTMENTS)
+    format: {type: currency, currency_code: USD}
+  - name: collection_rate
+    expr: SUM(VAR_PAID) / NULLIF(SUM(VAR_BILLED), 0)
+    format: {type: percentage}
+  - name: cost_per_case
+    expr: SUM(VAR_COST) / NULLIF(COUNT(DISTINCT VAR_CASE), 0)
+    format: {type: currency, currency_code: USD}

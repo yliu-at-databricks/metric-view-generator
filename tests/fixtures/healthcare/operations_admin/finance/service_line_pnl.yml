@@ -1,0 +1,14 @@
+version: 1.1
+comment: Service line profit and loss
+source: hls.finance.encounter_financials
+imports:
+  - from: common/time_dimensions.yml
+    column: posting_date
+    dimensions: [event_month, event_quarter, event_year]
+  - from: ./definitions.yml
+    measures: '*'
+  - from: common/patient_dimensions.yml
+    dimensions: [payer_category, facility]
+dimensions:
+  - name: service_line
+    expr: service_line

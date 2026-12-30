@@ -1,0 +1,15 @@
+version: 1.1
+comment: Case management and discharge planning
+source: hls.clinical.admissions
+imports:
+  - from: clinical_care/inpatient/definitions.yml
+    measures: [discharges, readmissions_30d, readmission_rate_30d, avg_length_of_stay_days]
+  - from: common/statistical_measures.yml
+    measures:
+      - {name: flag_rate, as: discharge_before_noon_rate, column: discharged_before_noon}
+      - {name: average, as: avg_avoidable_days, column: avoidable_days}
+  - from: common/patient_dimensions.yml
+    dimensions: [payer_category]
+dimensions:
+  - name: discharge_disposition
+    expr: discharge_disposition

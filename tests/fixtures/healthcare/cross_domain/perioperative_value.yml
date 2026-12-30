@@ -1,0 +1,19 @@
+version: 1.1
+comment: Perioperative value (surgery, anesthesia, pharmacy and finance)
+source: hls.enterprise.surgical_episode_facts
+imports:
+  - from: clinical_care/surgery/definitions.yml
+    measures: [case_count, avg_case_minutes, surgical_site_infection_rate]
+  - from: diagnostics_treatment/pharmacy/definitions.yml
+    measures:
+      - {name: drug_cost, as: periop_drug_cost, column: periop_drug_cost_amt}
+  - from: operations_admin/finance/definitions.yml
+    measures: [cost_per_case]
+  - from: common/statistical_measures.yml
+    measures:
+      - {name: flag_rate, as: ponv_rate, column: had_ponv}
+dimensions:
+  - name: surgeon
+    expr: surgeon_npi
+  - name: procedure_category
+    expr: cpt_category

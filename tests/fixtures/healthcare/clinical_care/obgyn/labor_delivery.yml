@@ -1,0 +1,23 @@
+version: 1.1
+comment: Labor and delivery outcomes
+source: hls.clinical.deliveries
+imports:
+  - from: common/time_dimensions.yml
+    column: delivery_ts
+    dimensions: [event_month, shift]
+  - from: common/volume_measures.yml
+    measures:
+      - {name: encounter_count, as: deliveries, column: delivery_id}
+  - from: common/statistical_measures.yml
+    measures:
+      - {name: flag_rate, as: c_section_rate, column: is_cesarean}
+      - {name: flag_rate, as: nicu_admission_rate, column: newborn_to_nicu}
+      - {name: average, as: avg_birth_weight_grams, column: birth_weight_g}
+  - from: clinical_care/surgery/definitions.yml
+    measures:
+      - name: avg_interval_minutes
+        as: decision_to_incision_minutes
+        columns: {VAR_START: csection_decision_ts, VAR_END: incision_ts}
+dimensions:
+  - name: delivery_method
+    expr: delivery_method

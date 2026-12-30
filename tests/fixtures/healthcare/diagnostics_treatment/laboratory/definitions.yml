@@ -1,0 +1,13 @@
+imports:
+  - from: common/duration_measures.yml
+    measures:
+      - name: median_duration_minutes
+        as: turnaround_minutes
+        comment: Median order-to-result minutes
+measures:
+  - name: critical_result_rate
+    expr: AVG(CASE WHEN VAR = 'CRITICAL' THEN 1.0 ELSE 0.0 END)
+    defaults: {VAR: result_flag}
+  - name: specimen_rejection_rate
+    expr: AVG(CASE WHEN VAR THEN 1.0 ELSE 0.0 END)
+    defaults: {VAR: specimen_rejected}

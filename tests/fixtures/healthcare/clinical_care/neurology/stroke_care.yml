@@ -1,0 +1,24 @@
+version: 1.1
+comment: Stroke program timeliness
+source: hls.clinical.stroke_alerts
+imports:
+  - from: common/time_dimensions.yml
+    column: alert_ts
+    dimensions: [event_month, shift]
+  - from: common/duration_measures.yml
+    measures:
+      - name: median_duration_minutes
+        as: door_to_needle_minutes
+        columns: {VAR_START: arrival_ts, VAR_END: tpa_ts}
+      - name: median_duration_minutes
+        as: door_to_ct_minutes
+        columns: {VAR_START: arrival_ts, VAR_END: ct_start_ts}
+  - from: common/statistical_measures.yml
+    measures:
+      - {name: flag_rate, as: tpa_within_60_rate, column: tpa_within_60_min}
+  - from: common/volume_measures.yml
+    measures:
+      - {name: encounter_count, as: stroke_alerts, column: alert_id}
+dimensions:
+  - name: stroke_type
+    expr: stroke_type

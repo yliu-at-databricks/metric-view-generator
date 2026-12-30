@@ -1,0 +1,23 @@
+version: 1.1
+comment: IT service desk and EHR availability
+source: hls.ops.it_tickets
+imports:
+  - from: common/time_dimensions.yml
+    column: opened_ts
+    dimensions: [event_week, event_month]
+  - from: common/duration_measures.yml
+    measures:
+      - name: median_duration_minutes
+        as: median_resolution_minutes
+        columns: {VAR_START: opened_ts, VAR_END: resolved_ts}
+  - from: common/volume_measures.yml
+    measures:
+      - {name: unique_count, as: tickets, column: ticket_id}
+  - from: common/statistical_measures.yml
+    measures:
+      - {name: flag_rate, as: sla_met_rate, column: met_sla}
+dimensions:
+  - name: application
+    expr: affected_application
+  - name: priority
+    expr: priority

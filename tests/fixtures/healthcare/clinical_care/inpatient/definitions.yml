@@ -1,0 +1,13 @@
+imports:
+  - from: common/duration_measures.yml
+    measures: [avg_length_of_stay_days, total_patient_days]
+measures:
+  - name: discharges
+    expr: COUNT(DISTINCT VAR)
+    defaults: {VAR: admission_id}
+  - name: readmissions_30d
+    expr: COUNT(DISTINCT CASE WHEN readmit_within_30d THEN VAR END)
+    defaults: {VAR: admission_id}
+  - name: readmission_rate_30d
+    expr: MEASURE(readmissions_30d) / NULLIF(MEASURE(discharges), 0)
+    comment: 30-day all-cause readmission rate

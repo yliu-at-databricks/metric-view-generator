@@ -1,0 +1,11 @@
+imports:
+  - from: common/financial_measures.yml
+    measures:
+      - name: collection_rate
+        columns: {VAR_PAID: paid_amt, VAR_BILLED: billed_amt}
+measures:
+  - name: denial_rate
+    expr: AVG(CASE WHEN claim_status = 'DENIED' THEN 1.0 ELSE 0.0 END)
+  - name: avg_days_in_ar
+    expr: AVG(DATEDIFF(COALESCE(VAR_PAID, current_date()), VAR_BILLED))
+    defaults: {VAR_BILLED: bill_date, VAR_PAID: paid_date}

@@ -1,0 +1,21 @@
+version: 1.1
+comment: Imaging volume and report turnaround
+source: hls.diagnostics.imaging_studies
+imports:
+  - from: common/time_dimensions.yml
+    column: exam_complete_ts
+    dimensions: [event_date, event_month]
+  - from: diagnostics_treatment/laboratory/definitions.yml
+    measures:
+      - name: turnaround_minutes
+        as: report_turnaround_minutes
+        columns: {VAR_START: exam_complete_ts, VAR_END: report_signed_ts}
+  - from: common/volume_measures.yml
+    measures:
+      - {name: unique_count, as: studies, column: accession_number}
+  - from: common/statistical_measures.yml
+    measures:
+      - {name: flag_rate, as: repeat_scan_rate, column: is_repeat}
+dimensions:
+  - name: modality
+    expr: modality_code

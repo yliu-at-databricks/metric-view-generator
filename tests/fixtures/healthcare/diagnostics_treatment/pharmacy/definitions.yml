@@ -1,0 +1,7 @@
+imports:
+  - from: common/duration_measures.yml
+    measures:
+      - {name: avg_duration_minutes, as: avg_dispense_minutes}
+  - from: common/financial_measures.yml
+    measures:
+      - {name: gross_charges, as: drug_cost, comment: Acquisition cost of dispensed drugs}

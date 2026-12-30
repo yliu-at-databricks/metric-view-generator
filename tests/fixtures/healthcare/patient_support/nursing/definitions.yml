@@ -1,0 +1,11 @@
+imports:
+  - from: common/statistical_measures.yml
+    measures:
+      - name: ratio
+        as: nursing_hours_per_patient_day
+        columns: {VAR_NUMERATOR: nursing_hours, VAR_DENOMINATOR: patient_days}
+      - {name: flag_rate, as: fall_rate}
+measures:
+  - name: pressure_injury_count
+    expr: SUM(CASE WHEN VAR THEN 1 ELSE 0 END)
+    defaults: {VAR: hapi_flag}

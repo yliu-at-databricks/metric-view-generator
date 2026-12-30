@@ -1,0 +1,7 @@
+measures:
+  - name: avg_functional_gain
+    expr: AVG(VAR_DISCHARGE - VAR_ADMIT)
+    comment: Average improvement in functional score
+  - name: therapy_minutes
+    expr: SUM(VAR)
+    defaults: {VAR: therapy_minutes}

@@ -1,0 +1,22 @@
+version: 1.1
+comment: ICU utilization, reusing inpatient definitions on the ICU stay table
+source: hls.clinical.icu_stays
+imports:
+  - from: common/time_dimensions.yml
+    column: icu_in_ts
+    dimensions: [event_date, event_month]
+  - from: clinical_care/inpatient/definitions.yml
+    measures:
+      - name: avg_length_of_stay_days
+        as: avg_icu_days
+        columns: {VAR_START: icu_in_ts, VAR_END: icu_out_ts}
+      - name: total_patient_days
+        as: icu_patient_days
+        columns: {VAR_START: icu_in_ts, VAR_END: icu_out_ts}
+      - name: discharges
+        as: icu_discharges
+        column: icu_stay_id
+  - from: common/statistical_measures.yml
+    measures:
+      - {name: flag_rate, as: ventilator_rate, column: on_ventilator}
+      - {name: flag_rate, as: icu_mortality_rate, column: expired_in_icu}

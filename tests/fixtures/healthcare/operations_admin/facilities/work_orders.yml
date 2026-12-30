@@ -1,0 +1,21 @@
+version: 1.1
+comment: Facilities and maintenance work orders
+source: hls.ops.work_orders
+imports:
+  - from: common/time_dimensions.yml
+    column: requested_ts
+    dimensions: [event_month]
+  - from: common/duration_measures.yml
+    measures:
+      - name: avg_duration_minutes
+        as: avg_completion_minutes
+        columns: {VAR_START: requested_ts, VAR_END: completed_ts}
+  - from: common/statistical_measures.yml
+    measures:
+      - {name: total, as: maintenance_cost, column: labor_cost + parts_cost}
+      - {name: flag_rate, as: preventive_share, column: is_preventive}
+dimensions:
+  - name: building
+    expr: building_code
+  - name: asset_class
+    expr: asset_class

@@ -1,0 +1,25 @@
+version: 1.1
+comment: Chest pain pathway across ED and lab
+source: hls.clinical.chest_pain_encounters
+imports:
+  - from: common/time_dimensions.yml
+    column: arrival_ts
+    dimensions: [event_month]
+  - from: clinical_care/emergency/definitions.yml
+    measures: [door_to_provider_minutes]
+  - from: diagnostics_treatment/laboratory/definitions.yml
+    measures:
+      - name: turnaround_minutes
+        as: troponin_turnaround_minutes
+        columns: {VAR_START: troponin_order_ts, VAR_END: troponin_result_ts}
+  - from: common/duration_measures.yml
+    measures:
+      - name: median_duration_minutes
+        as: door_to_balloon_minutes
+        columns: {VAR_START: arrival_ts, VAR_END: balloon_ts}
+        comment: Median door-to-balloon time for STEMI patients
+  - from: common/volume_measures.yml
+    measures: [patient_count]
+dimensions:
+  - name: final_diagnosis
+    expr: discharge_dx_group

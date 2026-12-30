@@ -1,0 +1,17 @@
+version: 1.1
+comment: Outpatient specialty clinic visits
+source: hls.clinical.outpatient_visits
+imports:
+  - from: common/time_dimensions.yml
+    column: check_in_ts
+    dimensions: [event_date, event_week]
+  - from: common/volume_measures.yml
+    measures: [encounter_count, patient_count]
+  - from: common/duration_measures.yml
+    measures:
+      - name: avg_duration_minutes
+        as: avg_wait_minutes
+        columns: {VAR_START: check_in_ts, VAR_END: roomed_ts}
+dimensions:
+  - name: specialty
+    expr: clinic_specialty

@@ -1,0 +1,21 @@
+# Emergency department measures, bound to ED event column names, for reuse by
+# other departments that report on ED visits (pediatrics, cardiology, ...).
+imports:
+  - from: common/duration_measures.yml
+    measures:
+      - name: median_duration_minutes
+        as: door_to_provider_minutes
+        columns: {VAR_START: arrival_ts, VAR_END: provider_seen_ts}
+        comment: Median minutes from arrival to first provider contact
+      - name: avg_duration_minutes
+        as: ed_length_of_stay_minutes
+        columns: {VAR_START: arrival_ts, VAR_END: departure_ts}
+  - from: common/statistical_measures.yml
+    measures:
+      - name: flag_rate
+        as: left_without_being_seen_rate
+        column: left_without_being_seen
+measures:
+  - name: ed_admission_rate
+    expr: AVG(CASE WHEN disposition = 'ADMIT' THEN 1.0 ELSE 0.0 END)
+    comment: Share of ED visits admitted to the hospital
